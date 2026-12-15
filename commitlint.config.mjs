@@ -10,8 +10,11 @@
 // (ignored entirely, not even logged) rather than as a deliberate no-release
 // commit like 'chore'/'docs'. The override below drops 'revert' so commitlint
 // never green-lights a commit type the release tool silently discards.
+// Dependabot writes "chore(deps): Bump x from 1 to 2" with a capital B, which the
+// subject-case rule rejects; its commits are generated, so commitlint skips them.
 export default {
   extends: ['@commitlint/config-conventional'],
+  ignores: [(message) => message.includes('Signed-off-by: dependabot[bot]')],
   rules: {
     'type-enum': [
       2,
