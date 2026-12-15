@@ -1,0 +1,17 @@
+services:
+  ha-claude-bridge:
+    image: ghcr.io/denny99/ha-claude-bridge:latest
+    container_name: ha-claude-bridge
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      # Das Host-Verzeichnis muss VOR dem ersten `docker compose up` existieren und uid 1002
+      # gehören. Docker legt einen fehlenden Mount-Pfad sonst als root an, und der Container
+      # läuft non-root — der Vault-Clone scheitert dann an einem PermissionError.
+      #   mkdir -p ./data/vault
+      #   sudo chown -R 1002:1002 ./data
+      - ./data/vault:/vault
+    logging:
+      options:
+        max-size: 10m
+        max-file: '3'

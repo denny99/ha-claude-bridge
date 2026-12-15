@@ -1,0 +1,68 @@
+[project]
+name = "ha-claude-bridge"
+version = "1.3.0"
+description = "Telegram bridge running a Claude agent against Home Assistant"
+requires-python = ">=3.12"
+dependencies = [
+    "claude-agent-sdk==0.2.128",
+    "python-telegram-bot==22.8",
+    "httpx>=0.27",
+]
+
+[dependency-groups]
+dev = [
+    "ruff==0.16.0",
+    "mypy==2.3.0",
+    "pytest==9.1.1",
+    "pytest-asyncio==1.4.0",
+    "python-semantic-release==10.6.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ha_claude_bridge"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "ASYNC"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src", "tests"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+filterwarnings = [
+    # PTB deprecatet `RetryAfter.retry_after` als `int` (kuenftig `datetime.timedelta`) und
+    # warnt bei *jedem* Zugriff, sogar aus dem eigenen `__init__` heraus -- bot.py's
+    # `_retry_after_seconds()` behandelt beide Typen bereits korrekt, das hier unterdrueckt
+    # nur das Echo der noch-int-Version. Eng auf diese eine Meldung gefasst, keine
+    # pauschale Ausblendung von DeprecationWarning, damit eine kuenftige echte
+    # PTB-Deprecation nicht mitverschluckt wird. Kann weg, sobald PTB auf `timedelta`
+    # umgestellt hat oder das Projekt eine neue PTB-Major-Version nutzt, die das Attribut
+    # ganz entfernt.
+    "ignore:Deprecated since version v22\\.2. In a future major version attribute .retry_after.:telegram.warnings.PTBDeprecationWarning",
+]
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+# "angular" ist deprecated und fällt in psr v11 weg; "conventional" ist derselbe Parser unter
+# neuem Namen — verifiziert identische allowed_tags, minor_tags und patch_tags.
+commit_parser = "conventional"
+build_command = ""
+# 0.x beibehalten statt beim ersten Release auf 1.0.0 zu springen. Ohne das steht ein
+# frisches Projekt sofort bei 1.0.0 und signalisiert eine API-Stabilität, die es nicht hat.
+allow_zero_version = true
+
+# `branch = "main"` (Singular) stand hier vorher und ist kein Feld des psr-Schemas — es wurde
+# stillschweigend ignoriert und sah nur wie ein Schutz aus. Der echte Key ist `branches`.
+[tool.semantic_release.branches.main]
+match = "main"
